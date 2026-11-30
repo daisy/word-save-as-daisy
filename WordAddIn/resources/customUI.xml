@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <customUI xmlns="http://schemas.microsoft.com/office/2006/01/customui"
           onLoad="OnLoad"
-		  xmlns:DAISYNS="DAISYAddinsNamespace">
+		  xmlns:daisy="https://daisy.org/word/addin">
 	<ribbon>
 		<officeMenu>
 			<menu id="SaveAsDaisyOfficeMenu"
@@ -47,7 +47,7 @@
 			</menu>
 		</officeMenu>
 		<tabs>
-			<tab idQ="DAISYNS:DAISYTab" label="DAISY">
+			<tab idQ="daisy:tab" label="DAISY">
 				<group id="ExportGroup"
 				       getLabel="GetRibbonLabel">
 					<menu id="ExportTabMenu"
