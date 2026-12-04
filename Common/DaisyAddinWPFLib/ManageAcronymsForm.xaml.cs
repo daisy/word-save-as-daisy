@@ -38,6 +38,8 @@ namespace Daisy.SaveAsDAISY.WPF
         public ManageAcronymsForm()
         {
             InitializeComponent();
+            SelectInDocument.IsEnabled = AcronymsList.SelectedIndex >= 0;
+            UnmarkAcronym.IsEnabled = AcronymsList.SelectedIndex >= 0;
         }
 
         MSWord.Document CurrentDocument { get; set; }

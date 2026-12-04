@@ -49,6 +49,7 @@
                     Margin="5"
                     Padding="10,2,10,2"
                     VerticalAlignment="Top"
+                    IsEnabled="False"
                     Click="SelectInDocument_Click">_Select in document</Button>
             <Button x:Name="UnmarkAcronym"
                     Height="25"
@@ -56,6 +57,7 @@
                     Margin="5"
                     Padding="10,2,10,2"
                     VerticalAlignment="Top"
+                    IsEnabled="False"
                     Click="UnmarkAcronym_Click">_Unmark</Button>
             <Button x:Name="CloseForm"
                     Height="25"
