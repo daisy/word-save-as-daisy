@@ -78,7 +78,16 @@ namespace Daisy.SaveAsDAISY.Conversion
         {
             if (_settings.UseDAISYPipelineApp)
             {
-                return WebserviceRunner.GetInstance(EventsHandler);
+                try
+                {
+                    return WebserviceRunner.GetInstance(EventsHandler);
+                }
+                catch (Exception ex)
+                {
+                    EventsHandler?.onPipelineProcessingError(ex);
+                    EventsHandler?.onPipelineProcessingInfo("Fallback to embedded engine");
+                    return EmbeddedRunner.GetInstance(EventsHandler);
+                }
             }
             else
             {

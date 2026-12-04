@@ -700,7 +700,7 @@ namespace Daisy.SaveAsDAISY.Conversion
 
         public bool UseDAISYPipelineApp
         {
-            get => useDAISYPipelineApp;
+            get => useDAISYPipelineApp && ConverterHelper.PipelineAppIsInstalled();
             set => useDAISYPipelineApp = value;
         }
 
