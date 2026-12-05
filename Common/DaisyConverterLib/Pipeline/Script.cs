@@ -76,13 +76,22 @@ namespace Daisy.SaveAsDAISY.Conversion
 
         protected virtual Runner GetRunner()
         {
-            if (_settings.UseWebserviceRunner)
+            if (_settings.UseDAISYPipelineApp)
             {
-                return WebserviceRunner.GetInstance(EventsHandler);
+                try
+                {
+                    return WebserviceRunner.GetInstance(EventsHandler);
+                }
+                catch (Exception ex)
+                {
+                    EventsHandler?.onPipelineProcessingError(ex);
+                    EventsHandler?.onPipelineProcessingInfo("Fallback to embedded engine");
+                    return EmbeddedRunner.GetInstance(EventsHandler);
+                }
             }
             else
             {
-                return JNIWrapperRunner.GetInstance(EventsHandler);
+                return EmbeddedRunner.GetInstance(EventsHandler);
             }
         }
 
