@@ -138,10 +138,21 @@ goto :EXECUTE
 
 :PARSE_SYSTEM_PROPS
     set "OPTION=%~1"
-    set "VALUE=%~2"
-    set "SYSTEM_PROPS=%SYSTEM_PROPS% %OPTION%=^"%VALUE%^""
-    shift
-    shift
+    for /f "tokens=1* delims==" %%a in ("!OPTION!") do (
+        set "PROP_KEY=%%a"
+        set "PROP_VAL=%%b"
+    )
+    if not "!PROP_KEY!" == "!OPTION!" (
+        rem Single argument containing '=' (e.g. quoted "-Dkey=value")
+        set "SYSTEM_PROPS=!SYSTEM_PROPS! !PROP_KEY!=^"!PROP_VAL!^""
+        shift
+    ) else (
+        rem Unquoted -Dkey=value split by cmd.exe on '=' into %1 and %2
+        set "VALUE=%~2"
+        set "SYSTEM_PROPS=!SYSTEM_PROPS! !OPTION!=^"!VALUE!^""
+        shift
+        shift
+    )
 goto :RUN_LOOP
     
 

@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.IO.Packaging;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Reflection;
 using System.Text;
@@ -231,6 +232,8 @@ namespace Daisy.SaveAsDAISY.Conversion {
             }
             try
             {
+                ServicePointManager.Expect100Continue = true;
+                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                 // Disabling testing of the Mistral API key for now, as it may cause issues if the API is down or if the user has no internet connection.
                 var url = "https://api.mistral.ai/v1/models";
                 // tries to fetch available model from mistral API to check if the key is valid. If it is not valid, it will throw an exception.
@@ -254,6 +257,8 @@ namespace Daisy.SaveAsDAISY.Conversion {
             }
             try
             {
+                ServicePointManager.Expect100Continue = true;
+                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                 var url = "https://www.datalab.to/api/v1/user_health";
                 HttpClient client = new HttpClient();
                 // Datalab uses a X-API-Key header for authentication
