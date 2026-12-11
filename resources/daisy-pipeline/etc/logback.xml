@@ -38,5 +38,6 @@
   <logger name="org.daisy.braille.css" level="WARN"/>
   <logger name="com.sun.jna.internal" level="INFO"/>
   <logger name="org.apache.http.wire" level="INFO"/>
+  <logger name="org.daisy.common.shell.BinaryFinder" level="INFO"/>
 
 </configuration>

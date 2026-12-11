@@ -71,20 +71,36 @@ rem # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # 
     )
 
     rem Setup the Java Virtual Machine
-    call "%DIRNAME%\checkJavaVersion.bat" 11
-    if errorLevel 1 (
-        rem Fall back to Java 8 (or 9 or 10) because web server does not work with Java 11
-        call:warn Java 11 not found; Trying Java 8
-        call "%DIRNAME%\checkJavaVersion.bat" 1.8
-        if errorLevel 1 (
-            if errorLevel 2 (
-                rem fatal
-                set exitCode=3
-            ) else (
-                rem user-fixable
-                set exitCode=2
+    rem Fast-path when a bundled Java 11+ JRE is present (avoids spawning java -version)
+    set JAVA_IS_9_PLUS=
+    if exist "%PIPELINE2_HOME%\jre\bin\java.exe" if exist "%PIPELINE2_HOME%\jre\release" (
+        for /f "usebackq tokens=1,2 delims==" %%a in ("%PIPELINE2_HOME%\jre\release") do (
+            if "%%a" == "JAVA_VERSION" set "JAVA_VER=%%~b"
+        )
+        if defined JAVA_VER (
+            for /f "tokens=1 delims=._-" %%m in ("!JAVA_VER!") do set "JAVA_MAJOR=%%m"
+            if defined JAVA_MAJOR if !JAVA_MAJOR! geq 11 (
+                set "JAVA=%PIPELINE2_HOME%\jre\bin\java.exe"
+                set JAVA_IS_9_PLUS=true
             )
-            goto END
+        )
+    )
+    if not defined JAVA_IS_9_PLUS (
+        call "%DIRNAME%\checkJavaVersion.bat" 11
+        if errorLevel 1 (
+            rem Fall back to Java 8 (or 9 or 10) because web server does not work with Java 11
+            call:warn Java 11 not found; Trying Java 8
+            call "%DIRNAME%\checkJavaVersion.bat" 1.8
+            if errorLevel 1 (
+                if errorLevel 2 (
+                    rem fatal
+                    set exitCode=3
+                ) else (
+                    rem user-fixable
+                    set exitCode=2
+                )
+                goto END
+            )
         )
     )
 
@@ -245,14 +261,19 @@ goto :RUN_LOOP
     rem to make ${org.daisy.pipeline.logdir} available in logback.xml
     set SYSTEM_PROPS=%SYSTEM_PROPS% -Dorg.daisy.pipeline.logdir="%PIPELINE2_LOGDIR%"
 
-    call "%DIRNAME%\checkJavaVersion.bat" _ :compare_versions %JAVA_VER% 9
-    if %ERRORLEVEL% geq 0 (
-        if errorLevel 3 (
-            rem unexpected error
-            call:warn Failed to compare versions: "%JAVA_VER%" with "9"
-            set exitCode=3
-            goto END
+    if not defined JAVA_IS_9_PLUS (
+        call "%DIRNAME%\checkJavaVersion.bat" _ :compare_versions %JAVA_VER% 9
+        if !ERRORLEVEL! geq 0 (
+            if errorLevel 3 (
+                rem unexpected error
+                call:warn Failed to compare versions: "%JAVA_VER%" with "9"
+                set exitCode=3
+                goto END
+            )
+            set JAVA_IS_9_PLUS=true
         )
+    )
+    if defined JAVA_IS_9_PLUS (
         rem at least version 9
         SET COMMAND="%JAVA%" %JAVA_OPTS% ^
             --add-opens java.base/java.security=ALL-UNNAMED ^
@@ -281,7 +302,8 @@ goto :RUN_LOOP
             rem -Djava.endorsed.dirs="%JAVA_HOME%\jre\lib\endorsed;%JAVA_HOME%\lib\endorsed;%PIPELINE2_HOME%\lib\endorsed" ^
             rem -Djava.ext.dirs="%JAVA_HOME%\jre\lib\ext;%JAVA_HOME%\lib\ext;%PIPELINE2_HOME%\lib\ext" ^
     )
-	if "%MODE%" == "ui" (
+    
+    if "%MODE%" == "ui" (
         REM launch Java Access Bridge for UI
 		REM remove "java.exe" from java var to get the bin folder
 		set "JAVA_BIN_DIR=!JAVA:~0,-9!"
@@ -289,7 +311,7 @@ goto :RUN_LOOP
             "!JAVA_BIN_DIR!jabswitch.exe" /enable
         )
     )
-    
+
     REM call:warn Starting java: %COMMAND%
     if %ENABLE_SHELL% == true (
         rem endlocal & (
